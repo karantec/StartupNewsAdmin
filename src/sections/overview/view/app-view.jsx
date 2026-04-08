@@ -1,204 +1,129 @@
-
-/* eslint-disable perfectionist/sort-named-imports */
 /* eslint-disable perfectionist/sort-named-imports */
 /* eslint-disable react/prop-types */
-/* eslint-disable */import React, { useEffect, useState } from "react";
-import { faker } from "@faker-js/faker";
+/* eslint-disable */
+import React, { useEffect, useState } from "react";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Unstable_Grid2";
 import Typography from "@mui/material/Typography";
-import Iconify from "src/components/iconify";
-import { analyticsService}  from "src/services/ApiService";
-import AppTasks from "../app-tasks";
-import AppNewsUpdate from "../app-news-update";
-import AppOrderTimeline from "../app-order-timeline";
-import AppCurrentVisits from "../app-current-visits";
-import AppWebsiteVisits from "../app-website-visits";
+import { Box, Paper, Button, TextField, Stack } from "@mui/material";
+import { MdAdd, MdRssFeed } from "react-icons/md";
+
+// Shared components from your project
 import AppWidgetSummary from "../app-widget-summary";
-import AppTrafficBySite from "../app-traffic-by-site";
-import AppCurrentSubject from "../app-current-subject";
-import AppConversionRates from "../app-conversion-rates";
-
-
-// ----------------------------------------------------------------------
 
 export default function AppView() {
-  const [counts, setCounts] = useState({
-    categories: 0,
-    subcategories: 0,
-    products: 0,
-  });
+  const [footerText, setFooterText] = useState("© 2026 Dotfyi Media Ventures");
 
-  useEffect(() => {
-    const fetchCounts = async () => {
-      const data = await analyticsService.getAnalyticsCounts();
-      setCounts(data);
-    };
-    fetchCounts();
-  }, []);
+  // Mock data to match image_06429e.png
+  const stats = {
+    posts: 0,
+    events: 160,
+    categories: 15,
+    users: 1
+  };
 
   return (
-    <Container maxWidth="xl">
-      <Typography variant="h4" sx={{ mb: 5 }}>
-        Hi, Welcome back 👋
-      </Typography>
+    <Container maxWidth="xl" sx={{ py: 4 }}>
+      {/* --- DASHBOARD HEADER --- */}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, color: '#0f172a' }}>
+          Dashboard
+        </Typography>
+        <Typography variant="body2" sx={{ color: '#64748b' }}>
+          Overview of your content and statistics
+        </Typography>
+      </Box>
 
       <Grid container spacing={3}>
-        {/* Category Count */}
+        {/* --- STAT CARDS --- */}
         <Grid xs={12} sm={6} md={3}>
           <AppWidgetSummary
-            title="Categories"
-            total={counts.categories}
+            title="POSTS"
+            total={stats.posts}
+            color="secondary" // Matches the purple-ish tone
+            icon={<Box sx={{ width: 40, height: 40, bgcolor: '#6366f1', borderRadius: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>📄</Box>}
+          />
+        </Grid>
+
+        <Grid xs={12} sm={6} md={3}>
+          <AppWidgetSummary
+            title="EVENTS"
+            total={stats.events}
             color="success"
-            icon={<img alt="icon" src="/assets/icons/glass/ic_glass_bag.png" />}
+            icon={<Box sx={{ width: 40, height: 40, bgcolor: '#22c55e', borderRadius: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>📅</Box>}
           />
         </Grid>
 
-        {/* Subcategory Count */}
         <Grid xs={12} sm={6} md={3}>
           <AppWidgetSummary
-            title="Subcategories"
-            total={counts.subcategories}
-            color="info"
-            icon={<img alt="icon" src="/assets/icons/glass/ic_glass_users.png" />}
-          />
-        </Grid>
-
-        {/* Product Count */}
-        <Grid xs={12} sm={6} md={3}>
-          <AppWidgetSummary
-            title="Products"
-            total={counts.products}
+            title="CATEGORIES"
+            total={stats.categories}
             color="warning"
-            icon={<img alt="icon" src="/assets/icons/glass/ic_glass_buy.png" />}
+            icon={<Box sx={{ width: 40, height: 40, bgcolor: '#f59e0b', borderRadius: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>☰</Box>}
           />
         </Grid>
 
-        {/* Placeholder for Bug Reports or another metric */}
         <Grid xs={12} sm={6} md={3}>
           <AppWidgetSummary
-            title="Bug Reports"
-            total={234}
-            color="error"
-            icon={<img alt="icon" src="/assets/icons/glass/ic_glass_message.png" />}
+            title="USERS"
+            total={stats.users}
+            color="primary"
+            icon={<Box sx={{ width: 40, height: 40, bgcolor: '#8b5cf6', borderRadius: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>👥</Box>}
           />
         </Grid>
 
-        {/* Example charts (can replace later with real analytics) */}
-       <Grid xs={12} md={6} lg={8}>
-  <AppWebsiteVisits
-    title="Monthly Grocery Orders Overview (India)"
-    subheader="(+35%) growth in grocery orders YoY"
-    chart={{
-      labels: [
-        "Jan 2024",
-        "Feb 2024",
-        "Mar 2024",
-        "Apr 2024",
-        "May 2024",
-        "Jun 2024",
-        "Jul 2024",
-        "Aug 2024",
-        "Sep 2024",
-        "Oct 2024",
-        "Nov 2024",
-      ],
-      series: [
-        {
-          name: "Quick Commerce (Instant Delivery)",
-          type: "column",
-          fill: "solid",
-          data: [2800, 3100, 3400, 3900, 4400, 4800, 5200, 5600, 6100, 6700, 7200],
-        },
-        {
-          name: "E-commerce (Scheduled Delivery)",
-          type: "area",
-          fill: "gradient",
-          data: [2200, 2400, 2700, 3100, 3400, 3700, 4100, 4500, 4900, 5200, 5600],
-        },
-        {
-          name: "Repeat Grocery Buyers",
-          type: "line",
-          fill: "solid",
-          data: [700, 850, 950, 1100, 1300, 1550, 1700, 1850, 2000, 2300, 2500],
-        },
-      ],
-    }}
-  />
-</Grid>
+        {/* --- QUICK ACTIONS SECTION --- */}
+        <Grid xs={12}>
+          <Paper elevation={0} sx={{ p: 3, border: '1px solid #f1f5f9', borderRadius: '12px' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>Quick Actions</Typography>
+            <Typography variant="caption" sx={{ color: '#94a3b8', display: 'block', mb: 2 }}>Create new content or manage existing items</Typography>
+            
+            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+              <Button variant="contained" startIcon={<MdAdd />} sx={{ bgcolor: '#818cf8', textTransform: 'none', borderRadius: '8px', px: 3 }}>
+                Create New Post
+              </Button>
+              <Button variant="contained" startIcon={<MdAdd />} sx={{ bgcolor: '#4ade80', textTransform: 'none', borderRadius: '8px', px: 3 }}>
+                Create New Event
+              </Button>
+              <Button variant="contained" startIcon={<MdAdd />} sx={{ bgcolor: '#fb923c', textTransform: 'none', borderRadius: '8px', px: 3 }}>
+                Create Category
+              </Button>
+              <Button variant="contained" startIcon={<MdRssFeed />} sx={{ bgcolor: '#0ea5e9', textTransform: 'none', borderRadius: '8px', px: 3 }}>
+                Add RSS Feed
+              </Button>
+            </Stack>
+          </Paper>
+        </Grid>
 
-<Grid xs={12} md={6} lg={4}>
-  <AppCurrentVisits
-    title="Grocery Order Distribution by Indian Region"
-    chart={{
-      series: [
-        { label: "North India (Delhi, Punjab, UP)", value: 6200 },
-        { label: "South India (Bangalore, Chennai, Hyderabad)", value: 7800 },
-        { label: "West India (Mumbai, Pune, Gujarat)", value: 6900 },
-        { label: "East India (Kolkata, Odisha, Assam)", value: 3600 },
-      ],
-    }}
-  />
-</Grid>
+        {/* --- FOOTER SETTINGS SECTION --- */}
+        <Grid xs={12}>
+          <Paper elevation={0} sx={{ p: 3, border: '1px solid #f1f5f9', borderRadius: '12px' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.5 }}>Footer Settings</Typography>
+            <Typography variant="caption" sx={{ color: '#94a3b8', display: 'block', mb: 2 }}>
+              Update the copyright text shown at the bottom of the website footer. Use {"{{year}}"} for automatic current year.
+            </Typography>
 
-<Grid xs={12} md={6} lg={8}>
-  <AppConversionRates
-    title="Top-Selling Grocery Categories (India)"
-    subheader="Conversion and demand across major grocery types"
-    chart={{
-      series: [
-        { label: "Fresh Fruits & Vegetables", value: 1280 },
-        { label: "Dairy & Bakery", value: 1150 },
-        { label: "Packaged Food", value: 990 },
-        { label: "Beverages", value: 870 },
-        { label: "Snacks & Munchies", value: 910 },
-        { label: "Atta, Rice & Dal", value: 1030 },
-        { label: "Household Essentials", value: 760 },
-        { label: "Oils & Masalas", value: 850 },
-        { label: "Frozen & Ready-to-Eat", value: 640 },
-        { label: "Baby Food & Care", value: 530 },
-      ],
-    }}
-  />
-</Grid>
+            <Typography variant="caption" sx={{ fontWeight: 700, mb: 1, display: 'block' }}>Footer Copyright Text</Typography>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              value={footerText}
+              onChange={(e) => setFooterText(e.target.value)}
+              sx={{ 
+                '& .MuiOutlinedInput-root': { borderRadius: '8px', bgcolor: '#fff' },
+                mb: 2
+              }}
+            />
+            
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <Button variant="contained" sx={{ bgcolor: '#0ea5e9', textTransform: 'none', px: 4, borderRadius: '8px' }}>
+                Save Footer Text
+              </Button>
+            </Box>
+          </Paper>
+        </Grid>
 
-<Grid xs={12} md={6} lg={4}>
-  <AppCurrentSubject
-    title="Customer Behavior (Grocery Buyers)"
-    chart={{
-      categories: [
-        "Cart Abandonment Rate",
-        "Avg. Basket Value (₹)",
-        "Repeat Purchase Rate",
-        "Delivery Speed Satisfaction",
-        "Freshness Rating",
-        "Refund / Replacement Requests",
-      ],
-      series: [
-        {
-          name: "Quick Commerce",
-          data: [35, 520, 78, 92, 88, 8],
-        },
-        {
-          name: "E-commerce",
-          data: [48, 880, 65, 84, 80, 14],
-        },
-        {
-          name: "Overall (India)",
-          data: [41, 680, 71, 88, 84, 11],
-        },
-      ],
-    }}
-  />
-</Grid>
-
-        
-
-        
-
-        
-
-        
       </Grid>
     </Container>
   );

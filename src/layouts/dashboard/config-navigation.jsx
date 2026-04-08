@@ -13,7 +13,7 @@ const navConfig = [
     icon: icon('ic_analytics'),
   },
   {
-    title: 'user',
+    title: 'Author',
     path: '/user',
     icon: icon('ic_user'),
   },
@@ -22,32 +22,33 @@ const navConfig = [
     path: '/Banner',
     icon: icon('ic_user'),
   },
+  {
+    title: 'Events',
+    path: '/subcategory',
+    icon: icon('ic_user'),
+  },
   
    {
     title: 'Category Of products',
     path: '/category',
     icon: icon('ic_user'),
   },
-  {
-    title: 'SubCategory Of products',
-    path: '/subcategory',
-    icon: icon('ic_user'),
-  },
+  
   {
     title: 'product',
     path: '/products',
     icon: icon('ic_cart'),
   },
-  {
-    title: 'Vendor List',
-    path: '/VendorList',
-    icon: icon('ic_cart'),
-  },
-  {
-    title: 'Order',
-    path: '/order',
-    icon: icon('ic_blog'),
-  },
+  // {
+  //   title: 'Vendor List',
+  //   path: '/VendorList',
+  //   icon: icon('ic_cart'),
+  // },
+  // {
+  //   title: 'Order',
+  //   path: '/order',
+  //   icon: icon('ic_blog'),
+  // },
   // {
   //   title: 'blog',
   //   path: '/blog',

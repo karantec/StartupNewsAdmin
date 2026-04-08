@@ -1,210 +1,57 @@
-/* eslint-disable perfectionist/sort-named-imports */
-/* eslint-disable react/prop-types */
 /* eslint-disable */
 import axios from "axios";
-import { Formik, Form } from "formik";
+import { Field, Formik, Form } from "formik";
 import React, { useState, useEffect } from "react";
+import { MdCloudUpload } from "react-icons/md";
 import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
-  Grid,
-  Snackbar,
+  Paper,
+  TextField,
   Typography,
-  Chip,
+  Divider,
+  Breadcrumbs,
+  Link,
+  Snackbar,
+  FormControlLabel,
+  Checkbox,
+  Grid
 } from "@mui/material";
+
+/** * ==========================================
+ * API SERVICE LAYER IMPORT
+ * ==========================================
+ * getBanner    -> GET /api/banners/:id (or fetch for editing)
+ * createBanner -> POST /api/banners
+ */
 import {
   getBanner,
-createBanner,
-  
+  createBanner,
 } from "src/services/BannerService";
 
-// const BANNER_API_URL = "https://backend.minutos.shop/api/ads";
 const CLOUDINARY_UPLOAD_PRESET = "marketdata";
 const CLOUDINARY_CLOUD_NAME = "dk4ha77nw";
 
-// Red button styles
-const redButtonStyle = {
-  bgcolor: '#dc2626',
-  color: 'white',
-  '&:hover': {
-    bgcolor: '#b91c1c',
-  },
-};
-
-// ----------------------------------------------------------
-// ✅ Upload Area Component
-// ----------------------------------------------------------
-export const UploadArea = ({
-  title,
-  subtitle,
-  onUpload,
-  hasImage,
-  imageUrl,
-  multiple = false,
-  isEmpty = true,
-  isUploading,
-}) => (
-  <Card
-    sx={{
-      height: "100%",
-      border: "2px dashed #e5e7eb",
-      backgroundColor: "#ffffff",
-      boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
-    }}
-  >
-    <CardContent
-      sx={{
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        position: "relative",
-      }}
-    >
-      {/* Header */}
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2 }}>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Box
-            sx={{
-              backgroundColor: "#f3f4f6",
-              color: "#6b7280",
-              borderRadius: "4px",
-              width: 24,
-              height: 24,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 12,
-              fontWeight: "bold",
-            }}
-          >
-            IMG
-          </Box>
-          <Box>
-            <Typography variant="subtitle1" fontWeight="600" color="#1f2937">
-              {title}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {subtitle}
-            </Typography>
-          </Box>
-        </Box>
-        {isEmpty && <Chip label="Empty" size="small" sx={{ color: "#6b7280", borderColor: "#d1d5db" }} variant="outlined" />}
-      </Box>
-
-      {/* Upload Area */}
-      <Box
-        sx={{
-          flexGrow: 1,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
-          minHeight: 200,
-          border: "2px dashed #e5e7eb",
-          borderRadius: 2,
-          backgroundColor: "#f9fafb",
-          position: "relative",
-        }}
-      >
-        {hasImage && imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={title}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              borderRadius: 8,
-              maxHeight: 200,
-            }}
-          />
-        ) : (
-          <Box sx={{ textAlign: "center" }}>
-            <Box
-              sx={{
-                fontSize: 40,
-                color: "#9ca3af",
-                mb: 1,
-                backgroundColor: "#f3f4f6",
-                borderRadius: "50%",
-                width: 60,
-                height: 60,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                mx: "auto",
-                fontWeight: "bold",
-              }}
-            >
-              ↑
-            </Box>
-            <Typography variant="h6" color="#374151" gutterBottom>
-              Upload Banner
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Drag & drop or click to select
-            </Typography>
-          </Box>
-        )}
-
-        <Button
-          component="label"
-          variant="contained"
-          disabled={isUploading}
-          sx={{
-            ...redButtonStyle,
-            position: hasImage && imageUrl ? "absolute" : "static",
-            bottom: hasImage && imageUrl ? 10 : "auto",
-            right: hasImage && imageUrl ? 10 : "auto",
-            mt: hasImage && imageUrl ? 0 : 2,
-          }}
-        >
-          {hasImage && imageUrl ? "Change" : "Upload"}
-          <input type="file" accept="image/*" hidden multiple={multiple} onChange={onUpload} />
-        </Button>
-      </Box>
-    </CardContent>
-  </Card>
-);
-
-// ----------------------------------------------------------
-// ✅ Main Component
-// ----------------------------------------------------------
 export default function BannerManager() {
-  const [banner, setBanner] = useState(null);
+  const [editingBanner, setEditingBanner] = useState(null);
   const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // Fetch banner
-  const fetchBanner = async () => {
-  setLoading(true);
-  try {
-    const res = await getBanner();
+  /**
+   * [API READ] - Load banner data if editing
+   */
+  const fetchBannerData = async () => {
+    // Logic to fetch a specific banner if an ID exists in URL/State
+    // For now, initializing empty for "Create New Banner"
+  };
 
-    // ✅ res already contains { success, banner }
-    setBanner(res.banner || null);
-  } catch (error) {
-    console.error("Error fetching banner:", error);
-    setSnackbar({
-      open: true,
-      message: "Error fetching banner",
-      severity: "error",
-    });
-  } finally {
-    setLoading(false);
-  }
-};
-
-  useEffect(() => {
-    fetchBanner();
-  }, []);
-
-  // Upload to Cloudinary
+  /**
+   * [EXTERNAL API UPLOAD] - CLOUDINARY
+   * Hits the Cloudinary API to host the image.
+   */
   const uploadImageToCloudinary = async (file) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -212,307 +59,174 @@ export default function BannerManager() {
 
     const response = await axios.post(
       `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-      formData,
-      { headers: { "Content-Type": "multipart/form-data" } }
+      formData
     );
     return response.data.secure_url;
   };
 
-  // Save banners
-  
-const handleSubmit = async (values) => {
-  try {
-    // values = banner form data
-    await createBanner(values);
+  /**
+   * [IMAGE HANDLER] 
+   */
+  const handleImageUpload = async (event, setFieldValue) => {
+    const file = event.target.files[0];
+    if (!file) return;
 
-    setSnackbar({
-      open: true,
-      message: "✅ Banner saved successfully",
-      severity: "success",
-    });
+    setUploading(true);
+    try {
+      const imageUrl = await uploadImageToCloudinary(file);
+      setFieldValue("image", imageUrl); // Sync API response with Formik
+      setSnackbar({ open: true, message: "Image uploaded!", severity: "success" });
+    } catch (error) {
+      setSnackbar({ open: true, message: "Upload failed", severity: "error" });
+    } finally {
+      setUploading(false);
+    }
+  };
 
-    fetchBanner(); // refresh banners list
-  } catch (error) {
-    console.error("Error saving banner:", error);
-
-    setSnackbar({
-      open: true,
-      message: "❌ Error saving banner",
-      severity: "error",
-    });
-  }
-};
+  /**
+   * [API CREATE / UPDATE] - SUBMIT
+   */
+  const handleSubmit = async (values, { resetForm }) => {
+    try {
+      // API CALL: Sends the banner object to your backend
+      await createBanner(values);
+      setSnackbar({ open: true, message: "Banner created successfully", severity: "success" });
+      resetForm();
+    } catch (error) {
+      setSnackbar({ open: true, message: "API Error: Failed to save banner", severity: "error" });
+    }
+  };
 
   return (
-    <Box sx={{ p: 4, backgroundColor: "#ffffff", minHeight: "100vh" }}>
-      {/* Header */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" fontWeight="700" color="#1f2937" gutterBottom>
-          Banner Management
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          Manage your homepage and advertisement banners
-        </Typography>
-      </Box>
+    <Box sx={{ p: 3, width: "100%" }}>
+      
+      <Breadcrumbs sx={{ mb: 1, fontSize: "12px" }}>
+        <Link underline="hover" color="inherit" href="#">Admin</Link>
+        <Typography color="text.primary" sx={{ fontSize: "12px" }}>Banners</Typography>
+      </Breadcrumbs>
+      
+      <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
+        {editingBanner ? "Edit Banner" : "Create New Banner"}
+      </Typography>
 
-      {loading ? (
-        <Box display="flex" justifyContent="center" p={3}>
-          <CircularProgress />
-        </Box>
-      ) : (
+      <Paper sx={{ p: 4, borderRadius: 1, boxShadow: "none", border: "1px solid #e0e0e0" }}>
         <Formik
           initialValues={{
-            homeBanner1: banner?.homeBanner1 || "",
-            advertiseBanners: banner?.advertiseBanners || [],
-            homeBanner2: banner?.homeBanner2 || "",
-            homeBanner3: banner?.homeBanner3 || "",
-            homeBanner4: banner?.homeBanner4 || "",
+            title: "",
+            description: "",
+            image: "",
+            linkUrl: "https://example.com",
+            linkText: "Learn More",
+            displayOrder: 0,
+            isActive: true,
+            startDate: "",
+            endDate: "",
           }}
-          enableReinitialize
           onSubmit={handleSubmit}
         >
-          {({ setFieldValue, values }) => {
-            const handleImageUpload = async (event, fieldName, multiple = false) => {
-              const { files } = event.target;
-              if (!files.length) return;
-
-              setUploading(true);
-              try {
-                if (multiple) {
-                  const urls = await Promise.all(
-                    Array.from(files).map((file) => uploadImageToCloudinary(file))
-                  );
-                  setFieldValue(fieldName, [...(values[fieldName] || []), ...urls]);
-                } else {
-                  const url = await uploadImageToCloudinary(files[0]);
-                  setFieldValue(fieldName, url);
-                }
-                setSnackbar({ open: true, message: "Image uploaded successfully", severity: "success" });
-              } catch {
-                setSnackbar({ open: true, message: "Error uploading image", severity: "error" });
-              } finally {
-                setUploading(false);
-              }
-            };
-
-            const removeAdvertiseBanner = (index) => {
-              setFieldValue(
-                "advertiseBanners",
-                values.advertiseBanners.filter((_, i) => i !== index)
-              );
-            };
-
-            return (
-              <Form>
-                <Grid container spacing={3}>
-                  {[1, 2, 3, 4].map((n) => (
-                    <Grid item xs={12} md={6} key={n}>
-                      <UploadArea
-                        title={`Home Banner ${n}`}
-                        subtitle="Main page banner"
-                        hasImage={!!values[`homeBanner${n}`]}
-                        imageUrl={values[`homeBanner${n}`]}
-                        isEmpty={!values[`homeBanner${n}`]}
-                        onUpload={(e) => handleImageUpload(e, `homeBanner${n}`)}
-                        isUploading={uploading}
-                      />
-                    </Grid>
-                  ))}
-
-                  {/* Advertisement banners */}
-                  <Grid item xs={12}>
-                    <Card
-                      sx={{
-                        border: "2px dashed #e5e7eb",
-                        backgroundColor: "#fff",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
-                      }}
-                    >
-                      <CardContent>
-                        <Box
-                          sx={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "flex-start",
-                            mb: 3,
-                          }}
-                        >
-                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Box
-                              sx={{
-                                backgroundColor: "#f3f4f6",
-                                borderRadius: 1,
-                                p: 0.5,
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                width: 28,
-                                height: 28,
-                                color: "#6b7280",
-                                fontWeight: "bold",
-                                fontSize: 10,
-                              }}
-                            >
-                              ADS
-                            </Box>
-                            <Box>
-                              <Typography variant="subtitle1" fontWeight="600" color="#1f2937">
-                                Advertisement Banners
-                              </Typography>
-                              <Typography variant="body2" color="text.secondary">
-                                Multiple promotional banners
-                              </Typography>
-                            </Box>
-                          </Box>
-                          <Chip
-                            label={`${values.advertiseBanners?.length || 0} banners`}
-                            size="small"
-                            sx={{ color: "#6b7280", borderColor: "#d1d5db" }}
-                            variant="outlined"
-                          />
-                        </Box>
-
-                        <Box
-                          sx={{
-                            minHeight: 250,
-                            border: "2px dashed #e5e7eb",
-                            borderRadius: 2,
-                            backgroundColor: "#f9fafb",
-                            p: 3,
-                            position: "relative",
-                          }}
-                        >
-                          {values.advertiseBanners?.length ? (
-                            <Grid container spacing={2}>
-                              {values.advertiseBanners.map((url, idx) => (
-                                <Grid item xs={6} sm={4} md={3} key={idx}>
-                                  <Box sx={{ position: "relative" }}>
-                                    <img
-                                      src={url}
-                                      alt={`Advertisement ${idx + 1}`}
-                                      style={{
-                                        width: "100%",
-                                        height: 120,
-                                        objectFit: "cover",
-                                        borderRadius: 8,
-                                      }}
-                                    />
-                                    <Button
-                                      size="small"
-                                      variant="contained"
-                                      color="error"
-                                      sx={{
-                                        position: "absolute",
-                                        top: 4,
-                                        right: 4,
-                                        minWidth: 24,
-                                        width: 24,
-                                        height: 24,
-                                        borderRadius: "50%",
-                                        fontSize: 12,
-                                        fontWeight: "bold",
-                                        p: 0,
-                                      }}
-                                      onClick={() => removeAdvertiseBanner(idx)}
-                                    >
-                                      ✕
-                                    </Button>
-                                  </Box>
-                                </Grid>
-                              ))}
-                            </Grid>
-                          ) : (
-                            <Box sx={{ textAlign: "center" }}>
-                              <Box
-                                sx={{
-                                  fontSize: 40,
-                                  color: "#9ca3af",
-                                  mb: 1,
-                                  backgroundColor: "#f3f4f6",
-                                  borderRadius: "50%",
-                                  width: 60,
-                                  height: 60,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  mx: "auto",
-                                  fontWeight: "bold",
-                                }}
-                              >
-                                ↑
-                              </Box>
-                              <Typography variant="h6" color="#374151" gutterBottom>
-                                Upload Advertisement Banners
-                              </Typography>
-                              <Typography variant="body2" color="text.secondary">
-                                Select multiple images for advertisement banners
-                              </Typography>
-                            </Box>
-                          )}
-
-                          <Button
-                            component="label"
-                            variant="contained"
-                            disabled={uploading}
-                            sx={{
-                              ...redButtonStyle,
-                              position: values.advertiseBanners?.length ? "absolute" : "static",
-                              bottom: values.advertiseBanners?.length ? 16 : "auto",
-                              right: values.advertiseBanners?.length ? 16 : "auto",
-                              mt: values.advertiseBanners?.length ? 0 : 2,
-                            }}
-                          >
-                            {values.advertiseBanners?.length ? "Add More" : "Upload Multiple"}
-                            <input
-                              type="file"
-                              accept="image/*"
-                              hidden
-                              multiple
-                              onChange={(e) => handleImageUpload(e, "advertiseBanners", true)}
-                            />
-                          </Button>
-                        </Box>
-                      </CardContent>
-                    </Card>
-                  </Grid>
+          {({ setFieldValue, values, handleChange }) => (
+            <Form>
+              <Grid container spacing={3}>
+                
+                {/* Title */}
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Title *</Typography>
+                  <Field as={TextField} name="title" fullWidth size="small" />
                 </Grid>
 
-                {/* Save Button */}
-                <Box sx={{ mt: 4, display: "flex", justifyContent: "center" }}>
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    size="large"
-                    disabled={uploading}
-                    sx={{
-                      ...redButtonStyle,
-                      px: 4,
-                      py: 1.5,
-                    }}
-                  >
-                    {uploading ? (
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <CircularProgress size={20} color="inherit" />
-                        Uploading...
-                      </Box>
-                    ) : (
-                      "Save All Banners"
-                    )}
-                  </Button>
-                </Box>
-              </Form>
-            );
-          }}
-        </Formik>
-      )}
+                {/* Description */}
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Description</Typography>
+                  <Field as={TextField} name="description" fullWidth multiline rows={3} size="small" />
+                </Grid>
 
-      {/* Snackbar */}
+                {/* Image Upload Area */}
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Image URL *</Typography>
+                  <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
+                    <Button
+                      variant="contained"
+                      component="label"
+                      disabled={uploading}
+                      sx={{ bgcolor: "#6366f1", "&:hover": { bgcolor: "#4f46e5" }, textTransform: "none" }}
+                    >
+                      {uploading ? <CircularProgress size={20} color="inherit" /> : "Upload Image"}
+                      <input type="file" hidden onChange={(e) => handleImageUpload(e, setFieldValue)} />
+                    </Button>
+                    <Typography variant="body2" color="text.secondary">Or enter image URL</Typography>
+                    <Field as={TextField} name="image" fullWidth size="small" placeholder="https://..." sx={{ flexGrow: 1 }} />
+                  </Box>
+                  <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
+                    Recommended size: 1200 x 200 (same as homepage banner ratio)
+                  </Typography>
+                </Grid>
+
+                {/* Link URL */}
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Link URL</Typography>
+                  <Field as={TextField} name="linkUrl" fullWidth size="small" />
+                </Grid>
+
+                {/* Link Text */}
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Link Text</Typography>
+                  <Field as={TextField} name="linkText" fullWidth size="small" />
+                </Grid>
+
+                {/* Display Order */}
+                <Grid item xs={12}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Display Order</Typography>
+                  <Field as={TextField} name="displayOrder" type="number" fullWidth size="small" />
+                  <Typography variant="caption" color="text.secondary">Lower numbers appear first in the carousel</Typography>
+                </Grid>
+
+                {/* Active Status */}
+                <Grid item xs={12}>
+                  <FormControlLabel
+                    control={<Checkbox name="isActive" checked={values.isActive} onChange={handleChange} color="primary" />}
+                    label={<Typography variant="body2">Active</Typography>}
+                  />
+                </Grid>
+
+                {/* Dates */}
+                <Grid item xs={12} md={6}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Start Date (Optional)</Typography>
+                  <Field as={TextField} name="startDate" type="datetime-local" fullWidth size="small" InputLabelProps={{ shrink: true }} />
+                </Grid>
+
+                <Grid item xs={12} md={6}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>End Date (Optional)</Typography>
+                  <Field as={TextField} name="endDate" type="datetime-local" fullWidth size="small" InputLabelProps={{ shrink: true }} />
+                </Grid>
+
+                {/* Actions */}
+                <Grid item xs={12}>
+                  <Divider sx={{ my: 2 }} />
+                  <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+                    <Button variant="text" sx={{ color: "#6b7280", textTransform: "none" }}>Cancel</Button>
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      sx={{ bgcolor: "#22c55e", "&:hover": { bgcolor: "#16a34a" }, textTransform: "none", px: 3 }}
+                    >
+                      {editingBanner ? "Update Banner" : "Create Banner"}
+                    </Button>
+                  </Box>
+                </Grid>
+
+              </Grid>
+            </Form>
+          )}
+        </Formik>
+      </Paper>
+
       <Snackbar
         open={snackbar.open}
-        autoHideDuration={3000}
+        autoHideDuration={4000}
         onClose={() => setSnackbar({ ...snackbar, open: false })}
-        message={snackbar.message}
-      />
+      >
+        <Alert severity={snackbar.severity}>{snackbar.message}</Alert>
+      </Snackbar>
     </Box>
   );
 }

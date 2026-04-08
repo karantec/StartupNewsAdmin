@@ -1,334 +1,207 @@
-/* eslint-disable perfectionist/sort-named-imports */
-/* eslint-disable react/prop-types */
 /* eslint-disable */
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
-import { alpha } from '@mui/material/styles';
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
-import Container from '@mui/material/Container';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableContainer from '@mui/material/TableContainer';
-import TablePagination from '@mui/material/TablePagination';
+import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import TextField from '@mui/material/TextField';
+import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import TableRow from '@mui/material/TableRow';
-import TableCell from '@mui/material/TableCell';
-
-import Scrollbar from 'src/components/scrollbar';
-import { getAllUsers } from 'src/services/authService';
-
-import TableNoData from '../table-no-data';
-import TableEmptyRows from '../table-empty-rows';
-import UserTableHead from '../user-table-head';
-import UserTableRow from '../user-table-row';
-import UserTableToolbar from '../user-table-toolbar';
-import { emptyRows, applyFilter, getComparator } from '../utils';
+import Breadcrumbs from '@mui/material/Breadcrumbs';
+import FormControlLabel from '@mui/material/FormControlLabel';
 
 // ----------------------------------------------------------------------
 
-export default function UserPage() {
-  const [page, setPage] = useState(0);
-  const [order, setOrder] = useState('asc');
-  const [selected, setSelected] = useState([]);
-  const [orderBy, setOrderBy] = useState('phoneNumber');
-  const [filterName, setFilterName] = useState('');
-  const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  // Fetch users from API
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        setLoading(true);
-        const data = await getAllUsers();
-
-        console.log('API Response:', data);
-
-        // Extract users array from the response
-        const usersArray = data?.users || data?.data || data || [];
-
-        console.log('Users array:', usersArray);
-
-        // Format the data - no changes needed, just clean mapping
-        const formattedUsers = usersArray.map((user, index) => {
-          console.log(`User ${index}:`, user);
-          console.log(`Phone Number for user ${index}:`, user.phoneNumber);
-          
-          return {
-            _id: user._id,
-            phoneNumber: user.phoneNumber, // Direct mapping, no fallback
-            isVerified: user.isVerified || false,
-            isAdmin: user.isAdmin || false,
-            role: user.role || 'USER',
-            createdAt: user.createdAt || new Date().toISOString(),
-            updatedAt: user.updatedAt || new Date().toISOString(),
-          };
-        });
-
-        console.log('Formatted users:', formattedUsers);
-        setUsers(formattedUsers);
-      } catch (error) {
-        console.error('Error fetching users:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUsers();
-  }, []);
-
-  // Sorting
-  const handleSort = (event, id) => {
-    const isAsc = orderBy === id && order === 'asc';
-    if (id !== '') {
-      setOrder(isAsc ? 'desc' : 'asc');
-      setOrderBy(id);
-    }
-  };
-
-  // Select all
-  const handleSelectAllClick = (event) => {
-    if (event.target.checked) {
-      const newSelecteds = users.map((n) => n._id);
-      setSelected(newSelecteds);
-      return;
-    }
-    setSelected([]);
-  };
-
-  // Select one
-  const handleClick = (event, id) => {
-    const selectedIndex = selected.indexOf(id);
-    let newSelected = [];
-    if (selectedIndex === -1) {
-      newSelected = newSelected.concat(selected, id);
-    } else if (selectedIndex === 0) {
-      newSelected = newSelected.concat(selected.slice(1));
-    } else if (selectedIndex === selected.length - 1) {
-      newSelected = newSelected.concat(selected.slice(0, -1));
-    } else if (selectedIndex > 0) {
-      newSelected = newSelected.concat(
-        selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1)
-      );
-    }
-    setSelected(newSelected);
-  };
-
-  // Pagination
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-  };
-  
-  const handleChangeRowsPerPage = (event) => {
-    setPage(0);
-    setRowsPerPage(parseInt(event.target.value, 10));
-  };
-
-  // Filtering
-  const handleFilterByName = (event) => {
-    setPage(0);
-    setFilterName(event.target.value);
-  };
-
-  const dataFiltered = applyFilter({
-    inputData: users,
-    comparator: getComparator(order, orderBy),
-    filterName,
+export default function CreateUserPage() {
+  const [formData, setFormData] = useState({
+    phoneNumber: '',
+    role: 'USER',
+    description: '',
+    isVerified: false,
+    isActive: true,
   });
 
-  const notFound = !dataFiltered.length && !!filterName;
-
-  if (loading) {
-    return (
-      <Container>
-        <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={5}
-        >
-          <Typography
-            variant="h4"
-            sx={{
-              color: '#1f2937',
-              fontWeight: 700,
-            }}
-          >
-            Total Login Users
-          </Typography>
-        </Stack>
-        <Card sx={{ p: 3, textAlign: 'center' }}>
-          <Typography>Loading users...</Typography>
-        </Card>
-      </Container>
-    );
-  }
+  const handleChange = (event) => {
+    const { name, value, checked, type } = event.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+    }));
+  };
 
   return (
-    <Container>
-      {/* Header */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        mb={5}
-      >
-        <Typography
-          variant="h4"
-          sx={{
-            color: '#1f2937',
-            fontWeight: 700,
-          }}
+    // maxWidth={false} allows the container to expand to 100% width
+    // disableGutters removes the default padding if you want it edge-to-edge
+    <Container maxWidth={false} sx={{ px: 3 }}>
+      {/* 1. Breadcrumbs / Navigation */}
+      <Box sx={{ mb: 3 }}>
+        <Breadcrumbs 
+          separator="›" 
+          aria-label="breadcrumb" 
+          sx={{ '& .MuiBreadcrumbs-ol': { color: '#10b981' } }}
         >
-          Total Login Users ({users.length})
+          <Link underline="hover" color="inherit" href="/dashboard/users" sx={{ fontSize: 14 }}>
+            ← Back to Users
+          </Link>
+        </Breadcrumbs>
+        <Typography variant="h4" sx={{ fontWeight: 700, mt: 1, color: '#1f2937' }}>
+          Create New User
         </Typography>
-      </Stack>
+      </Box>
 
-      {/* Main Card */}
+      {/* 2. Main Form Card */}
       <Card
         sx={{
+          p: 4,
+          width: '100%', // Ensures the card takes up all horizontal space
           borderRadius: 2,
           boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
           border: '1px solid #e5e7eb',
           backgroundColor: '#fff',
         }}
       >
-        <UserTableToolbar
-          numSelected={selected.length}
-          filterName={filterName}
-          onFilterName={handleFilterByName}
-          selectedUsers={selected}
-          users={users}
-          sx={{
-            backgroundColor: '#f9fafb',
-            borderBottom: '1px solid #e5e7eb',
-            '& button': {
-              bgcolor: '#dc2626',
-              color: 'white',
-              '&:hover': {
-                bgcolor: '#b91c1c',
-              },
-            },
-          }}
-        />
+        <Stack spacing={3}>
+          
+          {/* Phone Number Input */}
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1, color: '#374151' }}>
+              Phone Number *
+            </Typography>
+            <TextField
+              fullWidth
+              name="phoneNumber"
+              placeholder="Enter phone number"
+              value={formData.phoneNumber}
+              onChange={handleChange}
+              size="small"
+            />
+          </Box>
 
-        {/* Scrollable Table */}
-        <Scrollbar>
-          <TableContainer sx={{ overflow: 'unset' }}>
-            <Table sx={{ minWidth: 1000 }}>
-              {/* Table Header */}
-              <UserTableHead
-                order={order}
-                orderBy={orderBy}
-                rowCount={users.length}
-                numSelected={selected.length}
-                onRequestSort={handleSort}
-                onSelectAllClick={handleSelectAllClick}
-                headLabel={[
-                  { id: '_id', label: 'User ID', align: 'left' },
-                  { id: 'phoneNumber', label: 'Phone Number', align: 'left' },
-                  { id: 'isVerified', label: 'Verified', align: 'center' },
-                  { id: 'isAdmin', label: 'Admin', align: 'center' },
-                  { id: 'role', label: 'Role', align: 'center' },
-                  { id: 'createdAt', label: 'Created At', align: 'left' },
-                  { id: 'updatedAt', label: 'Updated At', align: 'left' },
-                  { id: 'actions', label: 'Actions', align: 'center' },
-                ]}
+          {/* Role Selection */}
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1, color: '#374151' }}>
+              Role
+            </Typography>
+            <TextField
+              fullWidth
+              select
+              name="role"
+              value={formData.role}
+              onChange={handleChange}
+              SelectProps={{ native: true }}
+              size="small"
+            >
+              <option value="USER">User</option>
+              <option value="ADMIN">Admin</option>
+              <option value="MODERATOR">Moderator</option>
+            </TextField>
+          </Box>
+
+          {/* Bio/Description Input */}
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1, color: '#374151' }}>
+              User Description
+            </Typography>
+            <TextField
+              fullWidth
+              multiline
+              rows={4}
+              name="description"
+              placeholder="Enter user bio, expertise, etc."
+              value={formData.description}
+              onChange={handleChange}
+            />
+          </Box>
+
+          {/* Profile Photo UI */}
+          <Box>
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1, color: '#374151' }}>
+              Profile Photo
+            </Typography>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Button
+                variant="contained"
+                component="label"
                 sx={{
-                  '& th': {
-                    bgcolor: '#f3f4f6',
-                    color: '#374151',
-                    fontWeight: 'bold',
-                  },
+                  bgcolor: '#10b981',
+                  whiteSpace: 'nowrap',
+                  textTransform: 'none',
+                  '&:hover': { bgcolor: '#059669' },
                 }}
+              >
+                Choose image (uploads immediately)
+                <input type="file" hidden />
+              </Button>
+              <Typography variant="body2" sx={{ color: '#6b7280', whiteSpace: 'nowrap' }}>
+                Or enter image URL
+              </Typography>
+              <TextField 
+                placeholder="https://example.com/photo.jpg" 
+                size="small" 
+                sx={{ flexGrow: 1 }} 
               />
+            </Stack>
+          </Box>
 
-              {/* Table Rows */}
-              <TableBody>
-                {dataFiltered.length > 0 ? (
-                  dataFiltered
-                    .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
-                    .map((row) => {
-                      console.log('Rendering row with phone:', row.phoneNumber);
-                      return (
-                        <UserTableRow
-                          key={row._id}
-                          id={row._id}
-                          phoneNumber={row.phoneNumber}
-                          isVerified={row.isVerified}
-                          isAdmin={row.isAdmin}
-                          role={row.role}
-                          selected={selected.indexOf(row._id) !== -1}
-                          handleClick={(event) => handleClick(event, row._id)}
-                          createdAt={row.createdAt}
-                          updatedAt={row.updatedAt}
-                          sx={{
-                            '& button': {
-                              color: '#dc2626',
-                              '&:hover': {
-                                bgcolor: alpha('#dc2626', 0.04),
-                              },
-                            },
-                            '& .MuiIconButton-root': {
-                              color: '#dc2626',
-                              '&:hover': {
-                                bgcolor: alpha('#dc2626', 0.04),
-                              },
-                            },
-                          }}
-                        />
-                      );
-                    })
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={8} align="center" sx={{ py: 6 }}>
-                      <Typography variant="body1" color="text.secondary">
-                        {filterName ? 'No users found matching your search' : 'No users available'}
-                      </Typography>
-                    </TableCell>
-                  </TableRow>
-                )}
-
-                {/* Empty Rows */}
-                <TableEmptyRows
-                  height={77}
-                  emptyRows={emptyRows(page, rowsPerPage, dataFiltered.length)}
+          {/* Toggles */}
+          <Stack spacing={0.5}>
+            <FormControlLabel
+              control={
+                <Checkbox 
+                  name="isVerified" 
+                  checked={formData.isVerified} 
+                  onChange={handleChange} 
+                  sx={{ color: '#10b981', '&.Mui-checked': { color: '#10b981' } }}
                 />
+              }
+              label={<Typography variant="body2">Set as verified user</Typography>}
+            />
+            <FormControlLabel
+              control={
+                <Checkbox 
+                  name="isActive" 
+                  checked={formData.isActive} 
+                  onChange={handleChange} 
+                  sx={{ color: '#8b5cf6', '&.Mui-checked': { color: '#8b5cf6' } }}
+                />
+              }
+              label={<Typography variant="body2">Active</Typography>}
+            />
+          </Stack>
 
-                {notFound && <TableNoData query={filterName} />}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Scrollbar>
-
-        {/* Pagination */}
-        <TablePagination
-          page={page}
-          component="div"
-          count={dataFiltered.length}
-          rowsPerPage={rowsPerPage}
-          onPageChange={handleChangePage}
-          rowsPerPageOptions={[5, 10, 25]}
-          onRowsPerPageChange={handleChangeRowsPerPage}
-          sx={{
-            color: '#374151',
-            '& .MuiTablePagination-actions button': {
-              color: '#dc2626',
-              '&:hover': {
-                bgcolor: alpha('#dc2626', 0.04),
-              },
-              '&.Mui-disabled': {
-                color: '#d1d5db',
-              },
-            },
-            '& .MuiTablePagination-selectIcon': {
-              color: '#dc2626',
-            },
-          }}
-        />
+          {/* 3. Action Buttons */}
+          <Stack direction="row" spacing={2} sx={{ pt: 2 }}>
+            <Button
+              variant="contained"
+              sx={{
+                bgcolor: '#10b981',
+                px: 4,
+                fontWeight: 600,
+                textTransform: 'none',
+                '&:hover': { bgcolor: '#059669' },
+              }}
+            >
+              Create User
+            </Button>
+            <Button
+              variant="contained"
+              sx={{
+                bgcolor: '#e5e7eb',
+                color: '#374151',
+                px: 4,
+                fontWeight: 600,
+                textTransform: 'none',
+                boxShadow: 'none',
+                '&:hover': { bgcolor: '#d1d5db' },
+              }}
+            >
+              Cancel
+            </Button>
+          </Stack>
+        </Stack>
       </Card>
     </Container>
   );

@@ -1,34 +1,25 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import Box from '@mui/material/Box';
-import Avatar from '@mui/material/Avatar';
-import Divider from '@mui/material/Divider';
-import Popover from '@mui/material/Popover';
-import { alpha } from '@mui/material/styles';
-import MenuItem from '@mui/material/MenuItem';
-import Typography from '@mui/material/Typography';
-import IconButton from '@mui/material/IconButton';
-
-import { account } from 'src/_mock/account';
-// eslint-disable-next-line perfectionist/sort-imports
-import { removeToken } from 'src/utils/auth';
-   // <-- IMPORTANT
-
-// ----------------------------------------------------------------------
-
-// const MENU_OPTIONS = [
-//   {
-//     label: 'Home',
-//     icon: 'eva:home-fill',
-//   },
-// ];
-
-// ----------------------------------------------------------------------
+import Box from "@mui/material/Box";
+import Avatar from "@mui/material/Avatar";
+import Divider from "@mui/material/Divider";
+import Popover from "@mui/material/Popover";
+import { alpha } from "@mui/material/styles";
+import MenuItem from "@mui/material/MenuItem";
+import Typography from "@mui/material/Typography";
+import IconButton from "@mui/material/IconButton";
 
 export default function AccountPopover() {
   const [open, setOpen] = useState(null);
-  const navigate = useNavigate();   // <-- for redirect
+  const navigate = useNavigate();
+
+  // ✅ Static user data (no API)
+  const user = {
+    name: "Karan Rana",
+    email: "karan@example.com",
+    photo: "",
+  };
 
   const handleOpen = (event) => {
     setOpen(event.currentTarget);
@@ -38,10 +29,11 @@ export default function AccountPopover() {
     setOpen(null);
   };
 
+  // ✅ Simple logout (no API)
   const handleLogout = () => {
-    removeToken();                 // <-- remove saved token  
+    // just redirect (no token removal)
     handleClose();
-    navigate('/login', { replace: true });   // <-- redirect to login
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -59,15 +51,16 @@ export default function AccountPopover() {
         }}
       >
         <Avatar
-          src={account.photoURL}
-          alt={account.displayName}
+          src={user.photo}
+          alt={user.name}
           sx={{
             width: 36,
             height: 36,
-            border: (theme) => `solid 2px ${theme.palette.background.default}`,
+            border: (theme) =>
+              `solid 2px ${theme.palette.background.default}`,
           }}
         >
-          {account.displayName.charAt(0).toUpperCase()}
+          {user.name.charAt(0).toUpperCase()}
         </Avatar>
       </IconButton>
 
@@ -75,8 +68,8 @@ export default function AccountPopover() {
         open={!!open}
         anchorEl={open}
         onClose={handleClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
         PaperProps={{
           sx: {
             p: 0,
@@ -88,29 +81,26 @@ export default function AccountPopover() {
       >
         <Box sx={{ my: 1.5, px: 2 }}>
           <Typography variant="subtitle2" noWrap>
-            {account.displayName}
+            {user.name}
           </Typography>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }} noWrap>
-            {account.email}
+          <Typography
+            variant="body2"
+            sx={{ color: "text.secondary" }}
+            noWrap
+          >
+            {user.email}
           </Typography>
         </Box>
 
-        <Divider sx={{ borderStyle: 'dashed' }} />
+        <Divider sx={{ borderStyle: "dashed" }} />
 
-        {/* {MENU_OPTIONS.map((option) => (
-          <MenuItem key={option.label} onClick={handleClose}>
-            {option.label}
-          </MenuItem>
-        ))} */}
+        <Divider sx={{ borderStyle: "dashed", m: 0 }} />
 
-        <Divider sx={{ borderStyle: 'dashed', m: 0 }} />
-
-        {/* 🔴 LOGOUT FUNCTIONAL */}
         <MenuItem
           disableRipple
           disableTouchRipple
           onClick={handleLogout}
-          sx={{ typography: 'body2', color: 'error.main', py: 1.5 }}
+          sx={{ typography: "body2", color: "error.main", py: 1.5 }}
         >
           Logout
         </MenuItem>
