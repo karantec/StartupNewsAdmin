@@ -1,8 +1,7 @@
-// src/services/SubcategoryService.js
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'https://api.minutos.in/api',
+  baseURL: 'https://startupnewsbackend.onrender.com/api',
 });
 
 API.interceptors.request.use((config) => {
@@ -13,26 +12,42 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
-// Get all subcategories
-export const getSubCategories = async () => {
-  const res = await API.get('/subcategory');
+// GET all events
+export const getEvents = async () => {
+  const res = await API.get('/event');
   return res.data;
 };
 
-// Create subcategory (ADMIN ONLY)
-export const createSubcategory = async (payload) => {
-  const res = await API.post('/subcategory', payload);
+// GET event by ID
+export const getEventById = async (id) => {
+  const res = await API.get(`/event/${id}`);
   return res.data;
 };
 
-// Update subcategory (ADMIN ONLY)
-export const updateSubcategory = async (id, payload) => {
-  const res = await API.put(`/subcategory/${id}`, payload);
+// GET event by slug
+export const getEventBySlug = async (slug) => {
+  const res = await API.get(`/event/slug/${slug}`);
   return res.data;
 };
 
-// Delete subcategory (ADMIN ONLY)
-export const deleteSubcategory = async (id, payload) => {
-  const res = await API.delete(`/subcategory/${id}`, payload);
+// CREATE event with image upload
+export const createEvent = async (formData) => {
+  const res = await API.post('/event', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+};
+
+// UPDATE event with image upload
+export const updateEvent = async (id, formData) => {
+  const res = await API.put(`/event/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+};
+
+// DELETE event
+export const deleteEvent = async (id) => {
+  const res = await API.delete(`/event/${id}`);
   return res.data;
 };
