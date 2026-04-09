@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'https://api.minutos.in/api',
+  baseURL: 'https://startupnewsbackend.onrender.com/api',
 });
 
 // ----------------------------------------------------------------------
@@ -22,7 +22,7 @@ API.interceptors.request.use(
 // AUTH APIs
 // ----------------------------------------------------------------------
 export const adminLogin = async (email, password) => {
-  const res = await API.post('/auth/admin/login', {
+  const res = await API.post('/auth/login', {
     email,
     password,
   });

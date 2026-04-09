@@ -1,231 +1,357 @@
 /* eslint-disable */
-import axios from "axios";
-import { Field, Formik, Form } from "formik";
+import { Formik, Form } from "formik";
 import React, { useState, useEffect } from "react";
-import { MdCloudUpload } from "react-icons/md";
 import {
   Alert,
   Box,
   Button,
   CircularProgress,
   Paper,
+  MenuItem,
   TextField,
   Typography,
-  Divider,
-  Breadcrumbs,
-  Link,
   Snackbar,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Chip,
+  TablePagination,
+  InputAdornment,
+  FormControl,
+  InputLabel,
+  Select,
+  Stack,
+  Tooltip,
+  ToggleButton,
+  ToggleButtonGroup,
   FormControlLabel,
-  Checkbox,
-  Grid
+  Switch,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
 
-/** * ==========================================
- * API SERVICE LAYER IMPORT
- * ==========================================
- * getBanner    -> GET /api/banners/:id (or fetch for editing)
- * createBanner -> POST /api/banners
- */
 import {
-  getBanner,
-  createBanner,
-} from "src/services/BannerService";
+  MdCloudUpload,
+  MdEdit,
+  MdDelete,
+  MdRefresh,
+  MdAdd,
+  MdClose,
+  MdSearch,
+  MdClear,
+} from "react-icons/md";
+import { createBanner, deleteBanner, getBanners, toggleBannerStatus, updateBanner } from "src/services/BannerService";
 
-const CLOUDINARY_UPLOAD_PRESET = "marketdata";
-const CLOUDINARY_CLOUD_NAME = "dk4ha77nw";
 
-export default function BannerManager() {
+export default function Banner() {
+  const [banners, setBanners] = useState([]);
   const [editingBanner, setEditingBanner] = useState(null);
-  const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [snackbar, setSnackbar] = useState({ open: false, message: "", severity: "success" });
+  const [formDialogOpen, setFormDialogOpen] = useState(false);
+  const [imagePreview, setImagePreview] = useState(null);
 
-  /**
-   * [API READ] - Load banner data if editing
-   */
-  const fetchBannerData = async () => {
-    // Logic to fetch a specific banner if an ID exists in URL/State
-    // For now, initializing empty for "Create New Banner"
-  };
-
-  /**
-   * [EXTERNAL API UPLOAD] - CLOUDINARY
-   * Hits the Cloudinary API to host the image.
-   */
-  const uploadImageToCloudinary = async (file) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-
-    const response = await axios.post(
-      `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-      formData
-    );
-    return response.data.secure_url;
-  };
-
-  /**
-   * [IMAGE HANDLER] 
-   */
-  const handleImageUpload = async (event, setFieldValue) => {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    setUploading(true);
+  const fetchBanners = async () => {
+    setLoading(true);
     try {
-      const imageUrl = await uploadImageToCloudinary(file);
-      setFieldValue("image", imageUrl); // Sync API response with Formik
-      setSnackbar({ open: true, message: "Image uploaded!", severity: "success" });
-    } catch (error) {
-      setSnackbar({ open: true, message: "Upload failed", severity: "error" });
+      const res = await getBanners();
+      setBanners(res.data || []);
+    } catch {
+      setSnackbar({ open: true, message: "Fetch failed", severity: "error" });
     } finally {
-      setUploading(false);
+      setLoading(false);
     }
   };
 
-  /**
-   * [API CREATE / UPDATE] - SUBMIT
-   */
-  const handleSubmit = async (values, { resetForm }) => {
+  useEffect(() => {
+    fetchBanners();
+  }, []);
+
+  // Filter banners
+  const filteredBanners = banners.filter((banner) => {
+    const matchSearch = banner.title?.toLowerCase().includes(search.toLowerCase()) ||
+                       banner.description?.toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === "all" ? true : 
+                       statusFilter === "active" ? banner.isActive : !banner.isActive;
+    return matchSearch && matchStatus;
+  });
+
+  const paginatedBanners = filteredBanners.slice(
+    page * rowsPerPage,
+    page * rowsPerPage + rowsPerPage
+  );
+
+  const handleSubmit = async (values, { resetForm, setSubmitting }) => {
+    setSubmitting(true);
     try {
-      // API CALL: Sends the banner object to your backend
-      await createBanner(values);
-      setSnackbar({ open: true, message: "Banner created successfully", severity: "success" });
+      const formData = new FormData();
+      formData.append("title", values.title);
+      formData.append("description", values.description || "");
+      formData.append("isActive", values.isActive ? "true" : "false");
+      formData.append("startDate", values.startDate);
+      formData.append("endDate", values.endDate);
+      
+      if (values.image) {
+        formData.append("image", values.image);
+      }
+
+      if (editingBanner) {
+        await updateBanner(editingBanner._id, formData);
+      } else {
+        await createBanner(formData);
+      }
+
       resetForm();
+      setEditingBanner(null);
+      setImagePreview(null);
+      setFormDialogOpen(false);
+      fetchBanners();
+      setSnackbar({ 
+        open: true, 
+        message: `Banner ${editingBanner ? 'updated' : 'created'} successfully!`, 
+        severity: "success" 
+      });
     } catch (error) {
-      setSnackbar({ open: true, message: "API Error: Failed to save banner", severity: "error" });
+      setSnackbar({ 
+        open: true, 
+        message: error.response?.data?.message || "Error saving banner", 
+        severity: "error" 
+      });
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this banner?")) return;
+    try {
+      await deleteBanner(id);
+      fetchBanners();
+      setSnackbar({ open: true, message: "Banner deleted successfully", severity: "success" });
+    } catch {
+      setSnackbar({ open: true, message: "Delete failed", severity: "error" });
+    }
+  };
+
+  const handleToggleStatus = async (id, currentStatus) => {
+    try {
+      await toggleBannerStatus(id);
+      fetchBanners();
+      setSnackbar({ open: true, message: `Banner ${currentStatus ? 'deactivated' : 'activated'}`, severity: "success" });
+    } catch {
+      setSnackbar({ open: true, message: "Status update failed", severity: "error" });
+    }
+  };
+
+  const handleEdit = (banner) => {
+    setEditingBanner(banner);
+    setImagePreview(banner.image?.url || null);
+    setFormDialogOpen(true);
+  };
+
+  const handleAddNew = () => {
+    setEditingBanner(null);
+    setImagePreview(null);
+    setFormDialogOpen(true);
+  };
+
+  const handleImageUpload = (e, setFieldValue) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFieldValue("image", file);
+      const reader = new FileReader();
+      reader.onloadend = () => setImagePreview(reader.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const getInitialValues = () => {
+    if (editingBanner) {
+      return {
+        title: editingBanner.title || "",
+        description: editingBanner.description || "",
+        isActive: editingBanner.isActive === true,
+        startDate: editingBanner.startDate?.split('T')[0] || "",
+        endDate: editingBanner.endDate?.split('T')[0] || "",
+        image: null,
+      };
+    }
+    return {
+      title: "",
+      description: "",
+      isActive: true,
+      startDate: "",
+      endDate: "",
+      image: null,
+    };
   };
 
   return (
-    <Box sx={{ p: 3, width: "100%" }}>
-      
-      <Breadcrumbs sx={{ mb: 1, fontSize: "12px" }}>
-        <Link underline="hover" color="inherit" href="#">Admin</Link>
-        <Typography color="text.primary" sx={{ fontSize: "12px" }}>Banners</Typography>
-      </Breadcrumbs>
-      
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 3 }}>
-        {editingBanner ? "Edit Banner" : "Create New Banner"}
-      </Typography>
+    <Box sx={{ p: 3 }}>
+      {/* Header */}
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h4" fontWeight="bold">Banner Management</Typography>
+        <Stack direction="row" spacing={2}>
+          <Button variant="contained" startIcon={<MdAdd />} onClick={handleAddNew}>
+            Add New Banner
+          </Button>
+          <Tooltip title="Refresh">
+            <IconButton onClick={fetchBanners}><MdRefresh /></IconButton>
+          </Tooltip>
+        </Stack>
+      </Box>
 
-      <Paper sx={{ p: 4, borderRadius: 1, boxShadow: "none", border: "1px solid #e0e0e0" }}>
-        <Formik
-          initialValues={{
-            title: "",
-            description: "",
-            image: "",
-            linkUrl: "https://example.com",
-            linkText: "Learn More",
-            displayOrder: 0,
-            isActive: true,
-            startDate: "",
-            endDate: "",
-          }}
-          onSubmit={handleSubmit}
-        >
-          {({ setFieldValue, values, handleChange }) => (
+      {/* Filters */}
+      <Paper sx={{ p: 2, mb: 3 }}>
+        <Stack direction="row" spacing={2}>
+          <TextField
+            size="small"
+            placeholder="Search banners..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            InputProps={{
+              startAdornment: <InputAdornment position="start"><MdSearch /></InputAdornment>,
+              endAdornment: search && (
+                <IconButton size="small" onClick={() => setSearch("")}><MdClear /></IconButton>
+              ),
+            }}
+            sx={{ width: 300 }}
+          />
+          <FormControl size="small" sx={{ width: 150 }}>
+            <InputLabel>Status</InputLabel>
+            <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} label="Status">
+              <MenuItem value="all">All</MenuItem>
+              <MenuItem value="active">Active</MenuItem>
+              <MenuItem value="inactive">Inactive</MenuItem>
+            </Select>
+          </FormControl>
+        </Stack>
+      </Paper>
+
+      {/* Table */}
+      {loading ? (
+        <Box display="flex" justifyContent="center" p={5}><CircularProgress /></Box>
+      ) : (
+        <Paper>
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableCell>Image</TableCell>
+                  <TableCell>Title</TableCell>
+                  <TableCell>Description</TableCell>
+                  <TableCell>Status</TableCell>
+                  <TableCell>Start Date</TableCell>
+                  <TableCell>End Date</TableCell>
+                  <TableCell>Actions</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {paginatedBanners.map((banner) => (
+                  <TableRow key={banner._id} hover>
+                    <TableCell>
+                      {banner.image?.url && (
+                        <img src={banner.image.url} height={50} style={{ objectFit: "cover", borderRadius: 4 }} alt={banner.title} />
+                      )}
+                    </TableCell>
+                    <TableCell><Typography variant="body2" fontWeight="medium">{banner.title}</Typography></TableCell>
+                    <TableCell><Typography variant="caption" color="textSecondary">{banner.description?.substring(0, 50)}</Typography></TableCell>
+                    <TableCell>
+                      <Chip 
+                        label={banner.isActive ? "Active" : "Inactive"} 
+                        color={banner.isActive ? "success" : "default"} 
+                        size="small"
+                        onClick={() => handleToggleStatus(banner._id, banner.isActive)}
+                        sx={{ cursor: "pointer" }}
+                      />
+                    </TableCell>
+                    <TableCell><Typography variant="caption">{new Date(banner.startDate).toLocaleDateString()}</Typography></TableCell>
+                    <TableCell><Typography variant="caption">{new Date(banner.endDate).toLocaleDateString()}</Typography></TableCell>
+                    <TableCell>
+                      <Tooltip title="Edit"><IconButton size="small" onClick={() => handleEdit(banner)}><MdEdit /></IconButton></Tooltip>
+                      <Tooltip title="Delete"><IconButton size="small" onClick={() => handleDelete(banner._id)}><MdDelete /></IconButton></Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          
+          <TablePagination
+            component="div"
+            count={filteredBanners.length}
+            page={page}
+            onPageChange={(e, newPage) => setPage(newPage)}
+            rowsPerPage={rowsPerPage}
+            onRowsPerPageChange={(e) => {
+              setRowsPerPage(parseInt(e.target.value, 10));
+              setPage(0);
+            }}
+          />
+        </Paper>
+      )}
+
+      {/* Form Dialog */}
+      <Dialog open={formDialogOpen} onClose={() => setFormDialogOpen(false)} maxWidth="sm" fullWidth>
+        <Formik initialValues={getInitialValues()} onSubmit={handleSubmit} enableReinitialize>
+          {({ values, setFieldValue, isSubmitting, handleChange, handleBlur }) => (
             <Form>
-              <Grid container spacing={3}>
-                
-                {/* Title */}
-                <Grid item xs={12}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Title *</Typography>
-                  <Field as={TextField} name="title" fullWidth size="small" />
-                </Grid>
-
-                {/* Description */}
-                <Grid item xs={12}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Description</Typography>
-                  <Field as={TextField} name="description" fullWidth multiline rows={3} size="small" />
-                </Grid>
-
-                {/* Image Upload Area */}
-                <Grid item xs={12}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Image URL *</Typography>
-                  <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-                    <Button
-                      variant="contained"
-                      component="label"
-                      disabled={uploading}
-                      sx={{ bgcolor: "#6366f1", "&:hover": { bgcolor: "#4f46e5" }, textTransform: "none" }}
-                    >
-                      {uploading ? <CircularProgress size={20} color="inherit" /> : "Upload Image"}
-                      <input type="file" hidden onChange={(e) => handleImageUpload(e, setFieldValue)} />
-                    </Button>
-                    <Typography variant="body2" color="text.secondary">Or enter image URL</Typography>
-                    <Field as={TextField} name="image" fullWidth size="small" placeholder="https://..." sx={{ flexGrow: 1 }} />
+              <DialogTitle>
+                <Box display="flex" justifyContent="space-between" alignItems="center">
+                  <Typography variant="h6">{editingBanner ? "Edit Banner" : "Create New Banner"}</Typography>
+                  <IconButton onClick={() => setFormDialogOpen(false)}><MdClose /></IconButton>
+                </Box>
+              </DialogTitle>
+              <DialogContent>
+                <Stack spacing={2} sx={{ mt: 1 }}>
+                  {/* Image Upload */}
+                  <Box>
+                    <Typography variant="subtitle2" gutterBottom>Banner Image</Typography>
+                    <Box sx={{ border: "2px dashed", borderColor: "divider", borderRadius: 2, p: 2, textAlign: "center", cursor: "pointer", "&:hover": { borderColor: "primary.main" } }}
+                      onClick={() => document.getElementById("imageUpload").click()}>
+                      <input id="imageUpload" type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => handleImageUpload(e, setFieldValue)} />
+                      {imagePreview ? 
+                        <img src={imagePreview} alt="Preview" style={{ maxHeight: 150, maxWidth: "100%", objectFit: "contain" }} />
+                        : <Box><MdCloudUpload size={40} color="#666" /><Typography variant="body2" color="textSecondary">Click to upload image</Typography></Box>
+                      }
+                    </Box>
                   </Box>
-                  <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
-                    Recommended size: 1200 x 200 (same as homepage banner ratio)
-                  </Typography>
-                </Grid>
 
-                {/* Link URL */}
-                <Grid item xs={12}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Link URL</Typography>
-                  <Field as={TextField} name="linkUrl" fullWidth size="small" />
-                </Grid>
-
-                {/* Link Text */}
-                <Grid item xs={12}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Link Text</Typography>
-                  <Field as={TextField} name="linkText" fullWidth size="small" />
-                </Grid>
-
-                {/* Display Order */}
-                <Grid item xs={12}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Display Order</Typography>
-                  <Field as={TextField} name="displayOrder" type="number" fullWidth size="small" />
-                  <Typography variant="caption" color="text.secondary">Lower numbers appear first in the carousel</Typography>
-                </Grid>
-
-                {/* Active Status */}
-                <Grid item xs={12}>
+                  <TextField fullWidth name="title" label="Title" value={values.title} onChange={handleChange} onBlur={handleBlur} required />
+                  <TextField fullWidth name="description" label="Description" multiline rows={2} value={values.description} onChange={handleChange} onBlur={handleBlur} />
+                  
+                  <TextField fullWidth type="date" name="startDate" label="Start Date" value={values.startDate} onChange={handleChange} onBlur={handleBlur} InputLabelProps={{ shrink: true }} required />
+                  <TextField fullWidth type="date" name="endDate" label="End Date" value={values.endDate} onChange={handleChange} onBlur={handleBlur} InputLabelProps={{ shrink: true }} required />
+                  
                   <FormControlLabel
-                    control={<Checkbox name="isActive" checked={values.isActive} onChange={handleChange} color="primary" />}
-                    label={<Typography variant="body2">Active</Typography>}
+                    control={<Switch name="isActive" checked={values.isActive} onChange={handleChange} color="primary" />}
+                    label="Active"
                   />
-                </Grid>
-
-                {/* Dates */}
-                <Grid item xs={12} md={6}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>Start Date (Optional)</Typography>
-                  <Field as={TextField} name="startDate" type="datetime-local" fullWidth size="small" InputLabelProps={{ shrink: true }} />
-                </Grid>
-
-                <Grid item xs={12} md={6}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>End Date (Optional)</Typography>
-                  <Field as={TextField} name="endDate" type="datetime-local" fullWidth size="small" InputLabelProps={{ shrink: true }} />
-                </Grid>
-
-                {/* Actions */}
-                <Grid item xs={12}>
-                  <Divider sx={{ my: 2 }} />
-                  <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-                    <Button variant="text" sx={{ color: "#6b7280", textTransform: "none" }}>Cancel</Button>
-                    <Button
-                      type="submit"
-                      variant="contained"
-                      sx={{ bgcolor: "#22c55e", "&:hover": { bgcolor: "#16a34a" }, textTransform: "none", px: 3 }}
-                    >
-                      {editingBanner ? "Update Banner" : "Create Banner"}
-                    </Button>
-                  </Box>
-                </Grid>
-
-              </Grid>
+                </Stack>
+              </DialogContent>
+              <DialogActions sx={{ p: 2 }}>
+                <Button onClick={() => setFormDialogOpen(false)}>Cancel</Button>
+                <Button type="submit" variant="contained" disabled={isSubmitting}>
+                  {isSubmitting ? "Saving..." : editingBanner ? "Update" : "Create"}
+                </Button>
+              </DialogActions>
             </Form>
           )}
         </Formik>
-      </Paper>
+      </Dialog>
 
-      <Snackbar
-        open={snackbar.open}
-        autoHideDuration={4000}
-        onClose={() => setSnackbar({ ...snackbar, open: false })}
-      >
-        <Alert severity={snackbar.severity}>{snackbar.message}</Alert>
+      <Snackbar open={snackbar.open} autoHideDuration={6000} onClose={() => setSnackbar({ ...snackbar, open: false })} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
+        <Alert severity={snackbar.severity} onClose={() => setSnackbar({ ...snackbar, open: false })}>{snackbar.message}</Alert>
       </Snackbar>
     </Box>
   );

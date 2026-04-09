@@ -99,7 +99,7 @@ export default function Nav({ openNav, onCloseNav }) {
     >
   <Box
   component="img"
-  src="https://www.minutos.in/minitos.png"
+  src="https://startupnews.thebackend.in/_next/image?url=%2Fimages%2Flogos%2Fstartupnews-logo.png&w=128&q=75"
   alt="Minutos Logo"
   sx={{ width:150, height: 50 ,mt:7 ,ml:6 , mb:5 }}
 />

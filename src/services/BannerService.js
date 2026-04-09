@@ -1,8 +1,9 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'https://api.minutos.in/api',
+  baseURL: 'https://startupnewsbackend.onrender.com/api',
 });
+
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem('adminToken');
   if (token) {
@@ -11,26 +12,35 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
-// Get all categories
-export const getBanner = async () => {
-  const res = await API.get('/ads/get');
+// GET all banners
+export const getBanners = async () => {
+  const res = await API.get('/banners');
   return res.data;
 };
 
-// Create category (ADMIN ONLY)
-export const createBanner = async (payload) => {
-  const res = await API.post('/ads/create-or-update', payload);
+// CREATE banner with image (using FormData)
+export const createBanner = async (formData) => {
+  const res = await API.post('/banners', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return res.data;
 };
 
-// Update category
-// export const updateCategory = async (id, payload) => {
-//   const res = await API.put(`/category/categories/${id}`, payload);
-//   return res.data;
-// };
+// UPDATE banner with image
+export const updateBanner = async (id, formData) => {
+  const res = await API.put(`/banners/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return res.data;
+};
+// TOGGLE banner status
+export const toggleBannerStatus = async (id) => {
+  const res = await API.patch(`/banners/${id}/toggle`);
+  return res.data;
+};
 
-// // Delete category
-// export const deleteCategory = async (id) => {
-//   const res = await API.delete(`/category/categories/${id}`);
-//   return res.data;
-// };
+// DELETE banner
+export const deleteBanner = async (id) => {
+  const res = await API.delete(`/banners/${id}`);
+  return res.data;
+};

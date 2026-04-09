@@ -1,8 +1,9 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'https://api.minutos.in/api',
+  baseURL: 'https://startupnewsbackend.onrender.com/api',
 });
+
 API.interceptors.request.use((config) => {
   const token = localStorage.getItem('adminToken');
   if (token) {
@@ -11,26 +12,30 @@ API.interceptors.request.use((config) => {
   return config;
 });
 
-// Get all categories
+// GET
 export const getCategories = async () => {
-  const res = await API.get('/category/categories');
+  const res = await API.get('/categories');
   return res.data;
 };
 
-// Create category (ADMIN ONLY)
-export const createCategory = async (payload) => {
-  const res = await API.post('/category/categories', payload);
+// CREATE - Accept FormData directly
+export const createCategory = async (formData) => {
+  const res = await API.post('/categories', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return res.data;
 };
 
-// Update category (ADMIN ONLY)
-export const updateCategory = async (id, payload) => {
-  const res = await API.put(`/category/categories/${id}`, payload);
+// UPDATE - Accept FormData directly
+export const updateCategory = async (id, formData) => {
+  const res = await API.put(`/categories/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
   return res.data;
 };
 
-// Delete category(ADMIN ONLY)
+// DELETE
 export const deleteCategory = async (id) => {
-  const res = await API.delete(`/category/categories/${id}`);
+  const res = await API.delete(`/categories/${id}`);
   return res.data;
 };
